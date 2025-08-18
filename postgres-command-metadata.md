@@ -2,15 +2,15 @@
 
 ## Motivation
 
-My career background is in running MySQL, and coming into Postgres ecosystem I was surprised with no way to carry metadata from the server to client on each query. For the context, MySQL comes with support for [session state tracking](https://dev.mysql.com/doc/refman/8.0/en/session-state-tracking.html) which allowed us to message all sorts of data back to the client: CPU/IO time used for the query, tenant quotas, server utilization etc.
+My background is in running/extending MySQL, and coming into Postgres ecosystem I was surprised to see no way to carry metadata from the server to client on query result. For the context, MySQL comes with support for [session state tracking](https://dev.mysql.com/doc/refman/8.0/en/session-state-tracking.html) which allowed us to carry all sorts of metadata back to the client as part of query response: CPU/IO time consumed by the query, tenant quotas, server utilization etc.
 
-The client could immediately act on that information, e.g. back off if the server utilization metadata on the result set if higher than a certain threshold.
+The benefit of having this included as part of the result set is that the the client could immediately act on that information, e.g. back off if the server utilization metadata on the result set if higher than a certain threshold.
 
-Or in a multi-tenant system, we could inspect CPU/IO time incurred for a query, accumulate that in a time window in memcache, and serve HTTP 429 Too Many Requests. All of this could be designed without having to build a separate system to poll the stats from DB server.
+Or in a multi-tenant system, the client application could inspect CPU/IO time incurred for a query, accumulate that in a time window in memcache, and serve HTTP 429 Too Many Requests if needed. All of this could be designed without having to build a separate system to poll the stats from DB server -- and without sending extra queries to server to ask for the health or stats.
 
 Drawing inspiration from MySQL's session tracking capabilities, this proposal outlines a clean, backward-compatible extension to the PostgreSQL Frontend/Backend Protocol to deliver out-of-band command metadata.
 
-## 2. Guiding Principles
+## Guiding Principles
 
 The proposed extension must adhere to the following principles:
 
